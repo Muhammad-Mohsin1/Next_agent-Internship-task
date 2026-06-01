@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexeUI — Component Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#06070d;--surface:#0e1018;--surface2:#161820;--surface3:#1e2030;
+  --accent:#7c3aed;--accent2:#06b6d4;--green:#10b981;--red:#ef4444;--yellow:#f59e0b;--pink:#ec4899;
+  --text:#f1f5f9;--muted:#64748b;--border:rgba(255,255,255,0.07);
+  --radius:10px;--font-mono:'JetBrains Mono',monospace;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+body{display:flex;}
+
+/* ── SIDEBAR DOC NAV ── */
+.doc-sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:10;padding-bottom:2rem;}
+.doc-sidebar::-webkit-scrollbar{width:4px;}
+.doc-sidebar::-webkit-scrollbar-track{background:transparent;}
+.doc-sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+.sidebar-top{padding:1.5rem 1.25rem;border-bottom:1px solid var(--border);}
+.lib-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.lib-version{font-size:.72rem;color:var(--muted);margin-top:.2rem;}
+
+.doc-nav{padding:.75rem .75rem;}
+.nav-group-label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:.4rem .5rem;margin-top:.75rem;}
+.doc-nav-item{display:flex;align-items:center;gap:.6rem;padding:.55rem .75rem;border-radius:8px;cursor:pointer;font-size:.82rem;color:var(--muted);font-weight:500;transition:all .2s;border:none;background:none;width:100%;text-align:left;}
+.doc-nav-item:hover{background:var(--surface2);color:var(--text);}
+.doc-nav-item.active{background:rgba(124,58,237,.12);color:var(--accent);}
+.doc-nav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0;}
+.doc-nav-item.active .dot{background:var(--accent);}
+
+/* ── MAIN ── */
+.doc-main{margin-left:240px;flex:1;min-height:100vh;padding:3rem 3.5rem;}
+
+/* ── SECTIONS ── */
+.doc-section{max-width:860px;margin:0 auto 5rem;}
+.section-anchor{scroll-margin-top:2rem;}
+.section-badge{display:inline-block;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.25);color:var(--accent);padding:.25rem .75rem;border-radius:100px;font-size:.72rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.75rem;}
+.section-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-1.5px;margin-bottom:.5rem;}
+.section-desc{color:var(--muted);font-size:.9rem;line-height:1.65;margin-bottom:2rem;max-width:600px;}
+.divider{height:1px;background:var(--border);margin:2.5rem 0;}
+
+/* ── DEMO BOX ── */
+.demo-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1.5rem;}
+.demo-preview{padding:2rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;}
+.demo-preview.col{flex-direction:column;align-items:flex-start;}
+.demo-code{background:var(--surface2);border-top:1px solid var(--border);padding:.85rem 1.25rem;font-family:var(--font-mono);font-size:.75rem;color:#94a3b8;overflow-x:auto;}
+.demo-code .kw{color:#c084fc;}
+.demo-code .str{color:#86efac;}
+.demo-code .attr{color:#7dd3fc;}
+.demo-label{background:var(--surface2);border-bottom:1px solid var(--border);padding:.6rem 1.1rem;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;}
+.copy-btn{background:var(--surface3);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:.7rem;font-family:var(--font-mono);padding:.25rem .6rem;cursor:pointer;transition:all .2s;}
+.copy-btn:hover{color:var(--text);}
+
+/* ══════════ BUTTONS ══════════ */
+.btn{padding:.65rem 1.3rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;position:relative;overflow:hidden;}
+.btn::after{content:'';position:absolute;inset:0;background:white;opacity:0;transition:opacity .15s;}
+.btn:hover::after{opacity:.06;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(124,58,237,.4);}
+.btn-cyan{background:var(--accent2);color:#06070d;}
+.btn-green{background:var(--green);color:#06070d;}
+.btn-red{background:var(--red);color:white;}
+.btn-yellow{background:var(--yellow);color:#06070d;}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:rgba(255,255,255,.2);}
+.btn-ghost-btn{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-sm{padding:.45rem .9rem;font-size:.78rem;border-radius:7px;}
+.btn-lg{padding:.85rem 1.8rem;font-size:.95rem;border-radius:10px;}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:8px;justify-content:center;}
+.btn-loading{pointer-events:none;}
+.btn-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══════════ CARDS ══════════ */
+.card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .25s,box-shadow .25s;}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.card-img{width:100%;height:140px;object-fit:cover;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.card-body{padding:1.25rem;}
+.card-tag{display:inline-block;background:rgba(124,58,237,.1);color:var(--accent);padding:.2rem .6rem;border-radius:100px;font-size:.7rem;font-weight:600;margin-bottom:.6rem;}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:.4rem;letter-spacing:-.3px;}
+.card-text{color:var(--muted);font-size:.82rem;line-height:1.6;}
+.card-footer{padding:.875rem 1.25rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-meta{color:var(--muted);font-size:.75rem;}
+
+.stat-card-c{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;display:flex;align-items:flex-start;justify-content:space-between;transition:transform .2s;}
+.stat-card-c:hover{transform:translateY(-2px);}
+.sc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.sc-value{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.sc-label{color:var(--muted);font-size:.75rem;margin-top:.2rem;}
+.sc-change{font-size:.72rem;font-weight:600;padding:.15rem .45rem;border-radius:100px;}
+.sc-up{background:rgba(16,185,129,.1);color:var(--green);}
+.sc-down{background:rgba(239,68,68,.1);color:var(--red);}
+
+.profile-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center;max-width:200px;}
+.profile-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--pink));margin:0 auto .75rem;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:white;}
+.profile-name{font-weight:700;font-size:.9rem;margin-bottom:.2rem;}
+.profile-role{color:var(--muted);font-size:.75rem;margin-bottom:.85rem;}
+.profile-stats{display:flex;gap:1rem;justify-content:center;}
+.ps{text-align:center;}
+.ps-num{font-weight:700;font-size:.9rem;}
+.ps-label{color:var(--muted);font-size:.7rem;}
+
+/* ══════════ INPUTS ══════════ */
+.input-group{display:flex;flex-direction:column;gap:.4rem;width:100%;}
+.input-label{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.3px;}
+.input{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:.7rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;}
+.input::placeholder{color:var(--muted);}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,.12);}
+.input.success-input{border-color:var(--green);}
+.input.error-input{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.08);}
+.input-hint{font-size:.74rem;color:var(--muted);}
+.input-hint.err{color:var(--red);}
+.input-hint.ok{color:var(--green);}
+
+.input-icon-wrap{position:relative;}
+.input-icon-wrap .input{padding-left:2.5rem;}
+.input-icon-wrap .icon-left{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);font-size:.95rem;color:var(--muted);}
+.input-icon-wrap .icon-right{position:absolute;right:.85rem;top:50%;transform:translateY(-50%);font-size:.85rem;color:var(--muted);cursor:pointer;}
+
+.select-wrap{position:relative;}
+.select-wrap select{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:.7rem 2.5rem .7rem 1rem;font-family:'DM Sans',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s;width:100%;appearance:none;cursor:pointer;}
+.select-wrap select:focus{border-color:var(--accent);}
+.select-wrap::after{content:'▾';position:absolute;right:1rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:.8rem;}
+.select-wrap option{background:var(--surface2);}
+
+.toggle-wrap{display:flex;align-items:center;gap:.75rem;cursor:pointer;}
+.toggle{width:44px;height:24px;background:var(--surface3);border-radius:100px;position:relative;transition:background .3s;border:1.5px solid var(--border);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .3s,background .3s;}
+.toggle.on{background:var(--accent);border-color:var(--accent);}
+.toggle.on::after{transform:translateX(20px);background:white;}
+.toggle-label{font-size:.85rem;font-weight:500;}
+
+/* ══════════ TOASTS ══════════ */
+.toast-dock{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;gap:.6rem;z-index:999;max-width:320px;width:100%;}
+.toast-c{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem;display:flex;align-items:flex-start;gap:.75rem;box-shadow:0 8px 30px rgba(0,0,0,.5);transform:translateX(110%);opacity:0;transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s;}
+.toast-c.show{transform:translateX(0);opacity:1;}
+.toast-c.hide{transform:translateX(110%);opacity:0;}
+.toast-c.t-success{border-left:3px solid var(--green);}
+.toast-c.t-error{border-left:3px solid var(--red);}
+.toast-c.t-warning{border-left:3px solid var(--yellow);}
+.toast-c.t-info{border-left:3px solid var(--accent2);}
+.toast-icon{font-size:1rem;flex-shrink:0;margin-top:1px;}
+.toast-body .toast-title{font-size:.85rem;font-weight:600;margin-bottom:.15rem;}
+.toast-body .toast-msg{font-size:.78rem;color:var(--muted);line-height:1.4;}
+.toast-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:.1rem;flex-shrink:0;}
+.toast-close:hover{color:var(--text);}
+
+/* ── HERO ── */
+.lib-hero{max-width:860px;margin:0 auto 4rem;padding-top:1rem;}
+.lib-hero h1{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800;letter-spacing:-2px;line-height:1.1;margin-bottom:1rem;}
+.lib-hero h1 .grad{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.lib-hero p{color:var(--muted);font-size:1rem;line-height:1.65;max-width:540px;margin-bottom:1.5rem;}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;}
+.pill{background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:.3rem .85rem;font-size:.75rem;font-weight:500;color:var(--muted);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:850px){
+  .doc-sidebar{display:none;}
+  .doc-main{margin-left:0;padding:1.5rem;}
+}
+.cards-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:700px){.cards-preview{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- DOC SIDEBAR -->
+<nav class="doc-sidebar">
+  <div class="sidebar-top">
+    <div class="lib-name">NexeUI</div>
+    <div class="lib-version">v1.0.0 — Component Library</div>
+  </div>
+  <div class="doc-nav">
+    <span class="nav-group-label">Getting Started</span>
+    <button class="doc-nav-item active" onclick="scrollTo('intro')"><span class="dot"></span> Introduction</button>
+    <span class="nav-group-label">Components</span>
+    <button class="doc-nav-item" onclick="scrollTo('buttons')"><span class="dot"></span> Buttons</button>
+    <button class="doc-nav-item" onclick="scrollTo('cards')"><span class="dot"></span> Cards</button>
+    <button class="doc-nav-item" onclick="scrollTo('inputs')"><span class="dot"></span> Inputs</button>
+    <button class="doc-nav-item" onclick="scrollTo('toasts')"><span class="dot"></span> Toasts</button>
+    <span class="nav-group-label">Utilities</span>
+    <button class="doc-nav-item" onclick="scrollTo('toggles')"><span class="dot"></span> Toggles</button>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="doc-main">
+
+  <!-- INTRO -->
+  <div class="doc-section section-anchor" id="intro">
+    <div class="lib-hero">
+      <h1>NexeUI<br><span class="grad">Component Library</span></h1>
+      <p>A production-ready collection of UI components built with pure HTML, CSS, and JavaScript. Copy, paste, and customize — no build tools needed.</p>
+      <div class="pills">
+        <span class="pill">🎨 Dark Theme</span>
+        <span class="pill">📦 Zero Dependencies</span>
+        <span class="pill">♿ Accessible</span>
+        <span class="pill">📱 Responsive</span>
+        <span class="pill">⚡ Lightweight</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </div>
+
+  <!-- ══════════ BUTTONS ══════════ -->
+  <div class="doc-section section-anchor" id="buttons">
+    <span class="section-badge">Component</span>
+    <div class="section-title">Buttons</div>
+    <div class="section-desc">Versatile button variants for every action. Supports sizes, states, icons, and loading states.</div>
+
+    <div class="demo-box">
+      <div class="demo-label">Variants <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview">
+        <button class="btn btn-primary">Primary</button>
+        <button class="btn btn-cyan">Cyan</button>
+        <button class="btn btn-green">Success</button>
+        <button class="btn btn-red">Danger</button>
+        <button class="btn btn-yellow">Warning</button>
+        <button class="btn btn-outline">Outline</button>
+        <button class="btn btn-ghost-btn">Ghost</button>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;button</span> <span class="attr">class</span>=<span class="str">"btn btn-primary"</span><span class="kw">&gt;</span>Primary<span class="kw">&lt;/button&gt;</span></div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-label">Sizes <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview" style="align-items:center;">
+        <button class="btn btn-primary btn-sm">Small</button>
+        <button class="btn btn-primary">Default</button>
+        <button class="btn btn-primary btn-lg">Large</button>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;button</span> <span class="attr">class</span>=<span class="str">"btn btn-primary btn-sm"</span><span class="kw">&gt;</span>Small<span class="kw">&lt;/button&gt;</span></div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-label">States <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview">
+        <button class="btn btn-primary btn-loading"><span class="btn-spinner"></span> Loading</button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+        <button class="btn btn-primary btn-icon">★</button>
+        <button class="btn btn-primary btn-icon btn-sm">+</button>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;button</span> <span class="attr">class</span>=<span class="str">"btn btn-primary btn-loading"</span><span class="kw">&gt;&lt;span</span> <span class="attr">class</span>=<span class="str">"btn-spinner"</span><span class="kw">&gt;&lt;/span&gt;</span> Loading<span class="kw">&lt;/button&gt;</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ CARDS ══════════ -->
+  <div class="doc-section section-anchor" id="cards">
+    <span class="section-badge">Component</span>
+    <div class="section-title">Cards</div>
+    <div class="section-desc">Flexible content containers. Use for articles, profiles, stats, and product listings.</div>
+
+    <div class="demo-box">
+      <div class="demo-label">Variants <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview" style="align-items:stretch;">
+        <div class="cards-preview" style="width:100%;">
+          <!-- Standard card -->
+          <div class="card">
+            <div class="card-img">🤖</div>
+            <div class="card-body">
+              <div class="card-tag">AI Tools</div>
+              <div class="card-title">Smart Automation</div>
+              <div class="card-text">Let AI handle repetitive workflows while you focus on what matters.</div>
+            </div>
+            <div class="card-footer">
+              <span class="card-meta">2 min read</span>
+              <button class="btn btn-primary btn-sm">Read →</button>
+            </div>
+          </div>
+          <!-- Stat card -->
+          <div style="display:flex;flex-direction:column;gap:.75rem;">
+            <div class="stat-card-c">
+              <div>
+                <div class="sc-value">$84k</div>
+                <div class="sc-label">Monthly Revenue</div>
+              </div>
+              <div>
+                <div class="sc-icon" style="background:rgba(16,185,129,.1);">📈</div>
+                <div class="sc-change sc-up" style="margin-top:.35rem;">+12.5%</div>
+              </div>
+            </div>
+            <div class="stat-card-c">
+              <div>
+                <div class="sc-value">3,842</div>
+                <div class="sc-label">Active Users</div>
+              </div>
+              <div>
+                <div class="sc-icon" style="background:rgba(124,58,237,.1);">👥</div>
+                <div class="sc-change sc-up" style="margin-top:.35rem;">+8.2%</div>
+              </div>
+            </div>
+          </div>
+          <!-- Profile card -->
+          <div style="display:flex;justify-content:center;">
+            <div class="profile-card">
+              <div class="profile-avatar">MA</div>
+              <div class="profile-name">Maryam Arif</div>
+              <div class="profile-role">Founder & CEO</div>
+              <div class="profile-stats">
+                <div class="ps"><div class="ps-num">500+</div><div class="ps-label">Projects</div></div>
+                <div class="ps"><div class="ps-num">40+</div><div class="ps-label">Countries</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;div</span> <span class="attr">class</span>=<span class="str">"card"</span><span class="kw">&gt;&lt;div</span> <span class="attr">class</span>=<span class="str">"card-body"</span><span class="kw">&gt;</span>...<span class="kw">&lt;/div&gt;&lt;/div&gt;</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ INPUTS ══════════ -->
+  <div class="doc-section section-anchor" id="inputs">
+    <span class="section-badge">Component</span>
+    <div class="section-title">Inputs</div>
+    <div class="section-desc">Form controls with label, hint text, icon slots, and validation states.</div>
+
+    <div class="demo-box">
+      <div class="demo-label">Text Inputs <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview col" style="max-width:420px;">
+        <div class="input-group">
+          <label class="input-label">Default</label>
+          <input class="input" placeholder="Enter value..." />
+        </div>
+        <div class="input-group">
+          <label class="input-label">With Icon</label>
+          <div class="input-icon-wrap">
+            <span class="icon-left">🔍</span>
+            <input class="input" placeholder="Search..." />
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Success State</label>
+          <input class="input success-input" value="valid@email.com" />
+          <span class="input-hint ok">✓ Email is available</span>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Error State</label>
+          <input class="input error-input" value="bad input" />
+          <span class="input-hint err">⚠ This field is required</span>
+        </div>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;input</span> <span class="attr">class</span>=<span class="str">"input"</span> <span class="attr">placeholder</span>=<span class="str">"Enter value..."</span> <span class="kw">/&gt;</span></div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-label">Select & Textarea <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview col" style="max-width:420px;">
+        <div class="input-group">
+          <label class="input-label">Select</label>
+          <div class="select-wrap">
+            <select>
+              <option>Choose an option</option>
+              <option>Frontend Developer</option>
+              <option>Backend Developer</option>
+              <option>Designer</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Textarea</label>
+          <textarea class="input" rows="3" placeholder="Write something..."></textarea>
+        </div>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;textarea</span> <span class="attr">class</span>=<span class="str">"input"</span> <span class="attr">rows</span>=<span class="str">"3"</span><span class="kw">&gt;&lt;/textarea&gt;</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ TOASTS ══════════ -->
+  <div class="doc-section section-anchor" id="toasts">
+    <span class="section-badge">Component</span>
+    <div class="section-title">Toasts</div>
+    <div class="section-desc">Non-blocking notification messages with four severity levels. Auto-dismiss after 4 seconds.</div>
+
+    <div class="demo-box">
+      <div class="demo-label">Trigger Toasts <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview">
+        <button class="btn btn-green btn-sm" onclick="toast('success','Success!','Operation completed.')">✓ Success</button>
+        <button class="btn btn-red btn-sm" onclick="toast('error','Error','Something went wrong.')">✕ Error</button>
+        <button class="btn btn-yellow btn-sm" onclick="toast('warning','Warning','Please review.')">⚠ Warning</button>
+        <button class="btn btn-cyan btn-sm" onclick="toast('info','Info','Update available.')">ℹ Info</button>
+      </div>
+      <div class="demo-code"><span class="kw">toast</span>(<span class="str">'success'</span>, <span class="str">'Title'</span>, <span class="str">'Message here'</span>);</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ TOGGLES ══════════ -->
+  <div class="doc-section section-anchor" id="toggles">
+    <span class="section-badge">Utility</span>
+    <div class="section-title">Toggles</div>
+    <div class="section-desc">Boolean input controls. Click to switch states on/off.</div>
+
+    <div class="demo-box">
+      <div class="demo-label">Toggle Switches <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="demo-preview col">
+        <div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')">
+          <div class="toggle on"></div>
+          <span class="toggle-label">Notifications enabled</span>
+        </div>
+        <div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')">
+          <div class="toggle"></div>
+          <span class="toggle-label">Dark mode</span>
+        </div>
+        <div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')">
+          <div class="toggle on"></div>
+          <span class="toggle-label">Auto-save progress</span>
+        </div>
+      </div>
+      <div class="demo-code"><span class="kw">&lt;div</span> <span class="attr">class</span>=<span class="str">"toggle on"</span> <span class="attr">onclick</span>=<span class="str">"this.classList.toggle('on')"</span><span class="kw">&gt;&lt;/div&gt;</span></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST DOCK -->
+<div class="toast-dock" id="toastDock"></div>
+
+<script>
+// ── SCROLL NAV ──
+function scrollTo(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.doc-nav-item').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// Highlight active nav on scroll
+const sections = ['intro','buttons','cards','inputs','toasts','toggles'];
+window.addEventListener('scroll',()=>{
+  for(const id of sections){
+    const el = document.getElementById(id);
+    if(el){
+      const rect = el.getBoundingClientRect();
+      if(rect.top <= 100 && rect.bottom >= 0){
+        document.querySelectorAll('.doc-nav-item').forEach((b,i)=>{
+          b.classList.toggle('active', sections[i===0?0:i-1]===id || sections[i]===id);
+        });
+        break;
+      }
+    }
+  }
+},{passive:true});
+
+// ── COPY CODE ──
+function copyCode(btn){
+  const code = btn.closest('.demo-box').querySelector('.demo-code').textContent.trim();
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.textContent='Copied!';
+    btn.style.color='var(--green)';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},1500);
+  });
+}
+
+// ── TOAST SYSTEM ──
+const icons = {success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+function toast(type, title, msg){
+  const dock = document.getElementById('toastDock');
+  const el = document.createElement('div');
+  el.className = `toast-c t-${type}`;
+  el.innerHTML = `
+    <span class="toast-icon">${icons[type]}</span>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <button class="toast-close" onclick="dismissToast(this.parentElement)">✕</button>
+  `;
+  dock.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>dismissToast(el), 4000);
+}
+function dismissToast(el){
+  el.classList.add('hide');
+  el.addEventListener('transitionend',()=>el.remove(),{once:true});
+}
+</script>
+</body>
+</html>

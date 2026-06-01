@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animated UI Components</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #09090f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --accent: #6366f1;
+    --accent2: #a855f7;
+    --accent3: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(99,102,241,0.4);
+    --radius: 12px;
+    --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    text-align: center;
+    padding: 3rem 1rem 4rem;
+  }
+
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+
+  .page-header p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  /* ── DEMO GRID ── */
+  .demo-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .demo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .demo-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .demo-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+
+  .demo-card-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .demo-card-header p {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 0.7rem 1.4rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-indigo {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-indigo:hover {
+    background: #5558e8;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(99,102,241,0.4);
+  }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--border-hover);
+    background: rgba(99,102,241,0.08);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* ════════════════════════════════════════════
+     MODAL
+  ════════════════════════════════════════════ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 0;
+    width: 100%;
+    max-width: 480px;
+    transform: scale(0.92) translateY(20px);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .modal-backdrop.open .modal {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .modal-close:hover { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  .modal-body {
+    padding: 1.75rem;
+  }
+
+  .modal-body p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 0.75rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-input::placeholder { color: var(--muted); }
+
+  .modal-footer {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    padding: 1.25rem 1.75rem;
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ════════════════════════════════════════════
+     SIDEBAR
+  ════════════════════════════════════════════ */
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 199;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .sidebar-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 300px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .sidebar-close {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+
+  .sidebar-close:hover { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 1.25rem;
+    overflow-y: auto;
+  }
+
+  .sidebar-section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.25rem 0.75rem;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    position: relative;
+    text-decoration: none;
+  }
+
+  .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+
+  .sidebar-item.active {
+    background: rgba(99,102,241,0.12);
+    color: var(--accent);
+  }
+
+  .sidebar-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 60%;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .sidebar-item-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  .sidebar-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    padding: 0.15rem 0.5rem;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .sidebar-footer {
+    padding: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: var(--surface2);
+  }
+
+  .sidebar-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .sidebar-user-name { font-size: 0.85rem; font-weight: 600; }
+  .sidebar-user-role { font-size: 0.75rem; color: var(--muted); }
+
+  /* ════════════════════════════════════════════
+     ACCORDION
+  ════════════════════════════════════════════ */
+  .accordion { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .accordion-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .accordion-item.active { border-color: rgba(99,102,241,0.35); }
+
+  .accordion-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.25rem;
+    cursor: pointer;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: left;
+    gap: 1rem;
+  }
+
+  .accordion-trigger:hover { background: rgba(255,255,255,0.03); }
+
+  .accordion-left { display: flex; align-items: center; gap: 0.75rem; }
+  .accordion-emoji { font-size: 1rem; }
+
+  .accordion-chevron {
+    flex-shrink: 0;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    color: var(--muted);
+    transition: transform 0.3s, background 0.2s;
+  }
+
+  .accordion-item.active .accordion-chevron {
+    transform: rotate(180deg);
+    background: rgba(99,102,241,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.04,0.62,0.23,0.98);
+  }
+
+  .accordion-item.active .accordion-body { max-height: 200px; }
+
+  .accordion-content {
+    padding: 0 1.25rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: 0;
+  }
+
+  /* ════════════════════════════════════════════
+     TOAST PREVIEW (bonus)
+  ════════════════════════════════════════════ */
+  .toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    z-index: 300;
+    max-width: 340px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    transform: translateX(110%);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+  }
+
+  .toast.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .toast.hiding {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+
+  .toast-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .toast-title {
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .toast-msg {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.warning { border-left: 3px solid var(--warning); }
+  .toast.error { border-left: 3px solid var(--danger); }
+  .toast.info { border-left: 3px solid var(--accent); }
+
+  /* Animation stagger for demo card reveal */
+  .demo-card {
+    animation: slideIn 0.5s ease both;
+  }
+
+  .demo-card:nth-child(1) { animation-delay: 0.1s; }
+  .demo-card:nth-child(2) { animation-delay: 0.2s; }
+  .demo-card:nth-child(3) { animation-delay: 0.3s; }
+  .demo-card:nth-child(4) { animation-delay: 0.4s; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    .sidebar { width: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <h1>Animated UI Components</h1>
+  <p>Modal · Sidebar · Accordion — all with smooth CSS transitions</p>
+</div>
+
+<!-- DEMO GRID -->
+<div class="demo-grid">
+
+  <!-- MODAL DEMO -->
+  <div class="demo-card">
+    <div class="demo-card-header">
+      <div class="demo-icon" style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);">🪟</div>
+      <div>
+        <h3>Modal Dialog</h3>
+        <p>Animated overlay with spring physics</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-indigo" onclick="openModal('modal-default')">Open Modal</button>
+      <button class="btn btn-ghost" onclick="openModal('modal-confirm')">Confirm Modal</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR DEMO -->
+  <div class="demo-card">
+    <div class="demo-card-header">
+      <div class="demo-icon" style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.25);">⬛</div>
+      <div>
+        <h3>Slide-in Sidebar</h3>
+        <p>Navigation panel with smooth slide</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-indigo" onclick="openSidebar()">Open Sidebar</button>
+    </div>
+  </div>
+
+  <!-- ACCORDION DEMO -->
+  <div class="demo-card" style="grid-column: 1/-1;">
+    <div class="demo-card-header">
+      <div class="demo-icon" style="background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.25);">🎛️</div>
+      <div>
+        <h3>Accordion</h3>
+        <p>Smooth expand / collapse with CSS max-height</p>
+      </div>
+    </div>
+    <div class="accordion" id="accordion">
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-left"><span class="accordion-emoji">🚀</span> What is Nexe-Agent?</span>
+          <span class="accordion-chevron">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Nexe-Agent is an AI-powered software solutions company that helps development teams ship faster, smarter, and at scale. We provide intelligent automation tools, real-time analytics, and enterprise-grade infrastructure.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-left"><span class="accordion-emoji">💡</span> How does the AI automation work?</span>
+          <span class="accordion-chevron">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Our AI engine analyzes your existing workflows and identifies repetitive patterns. It then creates intelligent agents that can handle those tasks automatically — from code reviews to deployment pipelines — without any manual configuration required.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-left"><span class="accordion-emoji">🔒</span> Is my data secure?</span>
+          <span class="accordion-chevron">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Absolutely. We operate on SOC2 Type II certified infrastructure with end-to-end encryption at rest and in transit. Your code and data never leave your designated cloud region, and we support private deployments for enterprise customers.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          <span class="accordion-left"><span class="accordion-emoji">💳</span> What are the pricing plans?</span>
+          <span class="accordion-chevron">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">We offer three tiers: Starter (free, up to 3 projects), Pro ($49/month, unlimited projects + advanced AI features), and Enterprise (custom pricing with dedicated support, SLA guarantees, and on-premise deployment options).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DEMO -->
+  <div class="demo-card" style="grid-column:1/-1;">
+    <div class="demo-card-header">
+      <div class="demo-icon" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);">🔔</div>
+      <div>
+        <h3>Toast Notifications</h3>
+        <p>Animated toast messages (bonus component)</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="showToast('success','Success!','Your changes have been saved.')">✅ Success</button>
+      <button class="btn btn-ghost" onclick="showToast('warning','Warning','This action cannot be undone.')">⚠️ Warning</button>
+      <button class="btn btn-ghost" onclick="showToast('error','Error','Something went wrong.')">❌ Error</button>
+      <button class="btn btn-ghost" onclick="showToast('info','Info','A new update is available.')">ℹ️ Info</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div class="modal-backdrop" id="modal-default" onclick="closeOnBackdrop(event,'modal-default')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Create New Project</span>
+      <button class="modal-close" onclick="closeModal('modal-default')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Give your new project a name and choose the right template to get started quickly.</p>
+      <input class="modal-input" placeholder="Project name" />
+      <input class="modal-input" placeholder="Description (optional)" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-default')">Cancel</button>
+      <button class="btn btn-indigo" onclick="closeModal('modal-default'); showToast('success','Project Created!','Your new project is ready.')">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-confirm" onclick="closeOnBackdrop(event,'modal-confirm')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Delete Project</span>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete this project? This action is <strong style="color:var(--danger)">permanent</strong> and cannot be undone. All associated data will be lost.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm')">Cancel</button>
+      <button class="btn" style="background:var(--danger);color:white;" onclick="closeModal('modal-confirm'); showToast('error','Deleted','Project has been permanently removed.')">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="sidebar-logo">Nexe-Agent</span>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-nav">
+    <span class="sidebar-section-label">Main</span>
+    <a class="sidebar-item active" href="#">
+      <span class="sidebar-item-icon">🏠</span> Dashboard
+    </a>
+    <a class="sidebar-item" href="#">
+      <span class="sidebar-item-icon">📊</span> Analytics
+      <span class="sidebar-badge">3</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <span class="sidebar-item-icon">🚀</span> Projects
+    </a>
+    <a class="sidebar-item" href="#">
+      <span class="sidebar-item-icon">🤖</span> AI Agents
+    </a>
+
+    <span class="sidebar-section-label">Settings</span>
+    <a class="sidebar-item" href="#">
+      <span class="sidebar-item-icon">⚙️</span> Settings
+    </a>
+    <a class="sidebar-item" href="#">
+      <span class="sidebar-item-icon">💳</span> Billing
+    </a>
+    <a class="sidebar-item" href="#">
+      <span class="sidebar-item-icon">📖</span> Docs
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">NA</div>
+      <div>
+        <div class="sidebar-user-name">Maryam Arif</div>
+        <div class="sidebar-user-role">Admin · Nexe-Agent</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ TOAST CONTAINER ══════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // ── MODAL ──
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    const backdrop = document.getElementById(id);
+    backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeOnBackdrop(e, id) {
+    if (e.target === e.currentTarget) closeModal(id);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+        m.classList.remove('open');
+      });
+      closeSidebar();
+      document.body.style.overflow = '';
+    }
+  });
+
+  // ── SIDEBAR ──
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ── ACCORDION ──
+  function toggleAccordion(trigger) {
+    const item = trigger.closest('.accordion-item');
+    const isActive = item.classList.contains('active');
+
+    // Close all
+    document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+
+    // Open clicked if it was closed
+    if (!isActive) item.classList.add('active');
+  }
+
+  // ── TOASTS ──
+  const icons = { success: '✅', warning: '⚠️', error: '❌', info: 'ℹ️' };
+
+  function showToast(type, title, message) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+      <span class="toast-icon">${icons[type]}</span>
+      <div>
+        <div class="toast-title">${title}</div>
+        <div class="toast-msg">${message}</div>
+      </div>
+    `;
+    container.appendChild(toast);
+    requestAnimationFrame(() => { requestAnimationFrame(() => toast.classList.add('show')); });
+
+    setTimeout(() => {
+      toast.classList.add('hiding');
+      toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+    }, 3500);
+  }
+</script>
+</body>
+</html>

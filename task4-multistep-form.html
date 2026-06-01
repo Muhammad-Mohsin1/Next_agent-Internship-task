@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Step Form — Nexe-Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07080e;--surface:#10121a;--surface2:#181b25;--surface3:#1f2230;
+  --accent:#00d4aa;--accent2:#6366f1;--accent3:#f59e0b;
+  --text:#f0f4f8;--muted:#64748b;--danger:#ef4444;--success:#10b981;
+  --border:rgba(255,255,255,0.07);--radius:12px;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+body{display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;}
+
+.wrapper{width:100%;max-width:660px;padding-top:2rem;}
+
+/* HEADER */
+.form-brand{text-align:center;margin-bottom:2.5rem;}
+.form-brand .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent);letter-spacing:-0.5px;}
+.form-brand h1{font-family:'Syne',sans-serif;font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;letter-spacing:-1.5px;margin:.5rem 0 .5rem;}
+.form-brand p{color:var(--muted);font-size:.9rem;}
+
+/* STEPPER */
+.stepper{display:flex;align-items:center;margin-bottom:2.5rem;position:relative;}
+.step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;z-index:1;}
+.step-circle{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--muted);transition:all .4s;position:relative;z-index:1;}
+.step.done .step-circle{background:var(--accent);border-color:var(--accent);color:#07080e;}
+.step.active .step-circle{background:transparent;border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px rgba(0,212,170,.12);}
+.step-label{font-size:.7rem;font-weight:600;color:var(--muted);margin-top:.5rem;text-align:center;transition:color .3s;white-space:nowrap;}
+.step.active .step-label,.step.done .step-label{color:var(--text);}
+
+.step-line{flex:1;height:2px;background:var(--border);margin-bottom:1.6rem;transition:background .4s;}
+.step-line.done{background:var(--accent);}
+
+/* CARD */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+
+.step-panel{display:none;animation:fadeSlide .35s ease both;}
+.step-panel.active{display:block;}
+
+@keyframes fadeSlide{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+.panel-header{padding:1.75rem 2rem 1.25rem;border-bottom:1px solid var(--border);}
+.panel-step-tag{display:inline-block;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);color:var(--accent);padding:.25rem .7rem;border-radius:100px;font-size:.7rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.6rem;}
+.panel-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;letter-spacing:-.5px;margin-bottom:.3rem;}
+.panel-desc{color:var(--muted);font-size:.85rem;}
+
+.panel-body{padding:1.75rem 2rem;}
+
+/* FORM FIELDS */
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;}
+.field-row.single{grid-template-columns:1fr;}
+
+.field{display:flex;flex-direction:column;gap:.45rem;}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.3px;}
+.field label span{color:var(--danger);margin-left:2px;}
+
+.field input,.field select,.field textarea{
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  color:var(--text);
+  padding:.75rem 1rem;
+  font-family:'DM Sans',sans-serif;
+  font-size:.88rem;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  width:100%;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted);}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(0,212,170,.1);
+}
+.field input.error,.field select.error,.field textarea.error{
+  border-color:var(--danger);
+  box-shadow:0 0 0 3px rgba(239,68,68,.08);
+}
+.field select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;}
+.field textarea{resize:vertical;min-height:90px;}
+.field option{background:var(--surface2);}
+
+.field-error{font-size:.75rem;color:var(--danger);display:none;margin-top:-.2rem;}
+.field.has-error .field-error{display:block;}
+
+/* RADIO CARDS */
+.radio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;}
+.radio-card{cursor:pointer;}
+.radio-card input{display:none;}
+.radio-card-inner{border:1.5px solid var(--border);border-radius:12px;padding:1rem;text-align:center;transition:all .25s;background:var(--surface2);}
+.radio-card-inner .rc-icon{font-size:1.6rem;margin-bottom:.5rem;}
+.radio-card-inner .rc-label{font-size:.82rem;font-weight:600;}
+.radio-card-inner .rc-sub{font-size:.72rem;color:var(--muted);margin-top:.2rem;}
+.radio-card:hover .radio-card-inner{border-color:rgba(0,212,170,.3);background:var(--surface3);}
+.radio-card input:checked + .radio-card-inner{border-color:var(--accent);background:rgba(0,212,170,.06);box-shadow:0 0 0 3px rgba(0,212,170,.08);}
+
+/* CHECKBOX */
+.checkbox-group{display:flex;flex-direction:column;gap:.65rem;}
+.checkbox-item{display:flex;align-items:center;gap:.75rem;cursor:pointer;}
+.checkbox-item input[type=checkbox]{display:none;}
+.checkbox-box{width:20px;height:20px;border:1.5px solid var(--border);border-radius:5px;background:var(--surface2);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.checkbox-item input:checked + .checkbox-box{background:var(--accent);border-color:var(--accent);}
+.checkbox-item input:checked + .checkbox-box::after{content:'✓';font-size:.7rem;font-weight:700;color:#07080e;}
+.checkbox-text{font-size:.85rem;}
+.checkbox-text span{color:var(--muted);font-size:.8rem;display:block;}
+
+/* REVIEW SECTION */
+.review-sections{display:flex;flex-direction:column;gap:1.25rem;}
+.review-block{background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.review-block-header{display:flex;align-items:center;justify-content:space-between;padding:.875rem 1.1rem;border-bottom:1px solid var(--border);}
+.review-block-title{font-size:.82rem;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;}
+.review-edit{background:none;border:none;color:var(--accent);font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:.1rem;}
+.review-item{padding:.65rem 1.1rem;}
+.review-item:nth-child(odd){background:rgba(255,255,255,.02);}
+.review-key{font-size:.72rem;color:var(--muted);margin-bottom:.2rem;text-transform:uppercase;letter-spacing:.5px;}
+.review-val{font-size:.85rem;font-weight:500;}
+
+/* PROGRESS BAR */
+.progress-bar-outer{height:3px;background:var(--border);border-radius:100px;margin-bottom:2rem;}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+/* SAVED BANNER */
+.saved-banner{display:flex;align-items:center;gap:.5rem;background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.15);border-radius:8px;padding:.55rem .9rem;font-size:.78rem;color:var(--accent);margin-bottom:1.5rem;opacity:0;transition:opacity .4s;}
+.saved-banner.show{opacity:1;}
+
+/* FOOTER */
+.panel-footer{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2rem;background:rgba(255,255,255,.02);border-top:1px solid var(--border);}
+.btn{padding:.75rem 1.5rem;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-primary{background:var(--accent);color:#07080e;}
+.btn-primary:hover{background:#00bfa0;box-shadow:0 6px 20px rgba(0,212,170,.3);}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:rgba(255,255,255,.15);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* SUCCESS SCREEN */
+.success-screen{text-align:center;padding:3rem 2rem;}
+.success-icon{width:72px;height:72px;background:rgba(16,185,129,.12);border:2px solid rgba(16,185,129,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.5rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.success-screen h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-1px;margin-bottom:.75rem;}
+.success-screen p{color:var(--muted);font-size:.9rem;line-height:1.6;max-width:380px;margin:0 auto 2rem;}
+.success-details{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;text-align:left;max-width:380px;margin:0 auto 2rem;}
+.success-detail-row{display:flex;justify-content:space-between;font-size:.83rem;padding:.3rem 0;border-bottom:1px solid var(--border);}
+.success-detail-row:last-child{border-bottom:none;}
+.success-detail-row span:first-child{color:var(--muted);}
+
+@media(max-width:550px){
+  .field-row{grid-template-columns:1fr;}
+  .review-grid{grid-template-columns:1fr;}
+  .panel-body{padding:1.25rem;}
+  .panel-header{padding:1.25rem;}
+  .panel-footer{padding:1rem 1.25rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="form-brand">
+    <div class="logo">Nexe-Agent</div>
+    <h1>Create Your Account</h1>
+    <p>Complete all steps to get started with AI-powered solutions</p>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar" style="width:25%"></div></div>
+
+  <!-- SAVED BANNER -->
+  <div class="saved-banner" id="savedBanner">💾 Progress saved automatically</div>
+
+  <!-- STEPPER -->
+  <div class="stepper" id="stepper">
+    <div class="step active" data-step="1">
+      <div class="step-circle">1</div>
+      <span class="step-label">Personal</span>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step" data-step="2">
+      <div class="step-circle">2</div>
+      <span class="step-label">Account</span>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" data-step="3">
+      <div class="step-circle">3</div>
+      <span class="step-label">Plan</span>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step" data-step="4">
+      <div class="step-circle">4</div>
+      <span class="step-label">Review</span>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <!-- ── STEP 1: PERSONAL ── -->
+    <div class="step-panel active" id="panel-1">
+      <div class="panel-header">
+        <div class="panel-step-tag">Step 1 of 4</div>
+        <div class="panel-title">Personal Information</div>
+        <div class="panel-desc">Tell us about yourself so we can personalize your experience.</div>
+      </div>
+      <div class="panel-body">
+        <div class="field-row">
+          <div class="field" id="f-firstName">
+            <label>First Name <span>*</span></label>
+            <input type="text" id="firstName" placeholder="Ahmad" oninput="liveValidate('firstName','f-firstName','Name required')" />
+            <span class="field-error">First name is required</span>
+          </div>
+          <div class="field" id="f-lastName">
+            <label>Last Name <span>*</span></label>
+            <input type="text" id="lastName" placeholder="Khan" oninput="liveValidate('lastName','f-lastName','Name required')" />
+            <span class="field-error">Last name is required</span>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field" id="f-email">
+            <label>Email Address <span>*</span></label>
+            <input type="email" id="email" placeholder="ahmad@example.com" oninput="liveValidateEmail()" />
+            <span class="field-error">Please enter a valid email</span>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" id="f-phone">
+            <label>Phone Number <span>*</span></label>
+            <input type="tel" id="phone" placeholder="03XX-XXXXXXX" oninput="liveValidate('phone','f-phone')" />
+            <span class="field-error">Phone number is required</span>
+          </div>
+          <div class="field">
+            <label>Country</label>
+            <select id="country">
+              <option value="">Select country</option>
+              <option value="Pakistan" selected>🇵🇰 Pakistan</option>
+              <option value="USA">🇺🇸 USA</option>
+              <option value="UK">🇬🇧 UK</option>
+              <option value="UAE">🇦🇪 UAE</option>
+              <option value="Canada">🇨🇦 Canada</option>
+              <option value="India">🇮🇳 India</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span style="color:var(--muted);font-size:.8rem;">* Required fields</span>
+        <button class="btn btn-primary" onclick="nextStep(1)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: ACCOUNT ── -->
+    <div class="step-panel" id="panel-2">
+      <div class="panel-header">
+        <div class="panel-step-tag">Step 2 of 4</div>
+        <div class="panel-title">Account Setup</div>
+        <div class="panel-desc">Choose your username and set a secure password.</div>
+      </div>
+      <div class="panel-body">
+        <div class="field-row single">
+          <div class="field" id="f-username">
+            <label>Username <span>*</span></label>
+            <input type="text" id="username" placeholder="ahmad_khan" oninput="liveValidate('username','f-username')" />
+            <span class="field-error">Username is required (min 3 chars)</span>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" id="f-password">
+            <label>Password <span>*</span></label>
+            <input type="password" id="password" placeholder="Min 8 characters" oninput="validatePassword()" />
+            <span class="field-error">Password must be at least 8 characters</span>
+          </div>
+          <div class="field" id="f-confirmPassword">
+            <label>Confirm Password <span>*</span></label>
+            <input type="password" id="confirmPassword" placeholder="Repeat password" oninput="validateConfirm()" />
+            <span class="field-error">Passwords do not match</span>
+          </div>
+        </div>
+        <!-- password strength -->
+        <div style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.35rem;color:var(--muted);">
+            <span>Password Strength</span><span id="strengthLabel">—</span>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <div id="s1" style="flex:1;height:4px;border-radius:4px;background:var(--border);transition:background .3s;"></div>
+            <div id="s2" style="flex:1;height:4px;border-radius:4px;background:var(--border);transition:background .3s;"></div>
+            <div id="s3" style="flex:1;height:4px;border-radius:4px;background:var(--border);transition:background .3s;"></div>
+            <div id="s4" style="flex:1;height:4px;border-radius:4px;background:var(--border);transition:background .3s;"></div>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Role / Profession</label>
+            <select id="role">
+              <option value="">Select role</option>
+              <option>Frontend Developer</option>
+              <option>Backend Developer</option>
+              <option>Full-Stack Developer</option>
+              <option>UI/UX Designer</option>
+              <option>Product Manager</option>
+              <option>DevOps Engineer</option>
+              <option>Data Scientist</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: PLAN ── -->
+    <div class="step-panel" id="panel-3">
+      <div class="panel-header">
+        <div class="panel-step-tag">Step 3 of 4</div>
+        <div class="panel-title">Choose Your Plan</div>
+        <div class="panel-desc">Select a plan and features that match your needs.</div>
+      </div>
+      <div class="panel-body">
+        <div style="margin-bottom:1.25rem;">
+          <label style="font-size:.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:.75rem;">Subscription Plan <span style="color:var(--danger)">*</span></label>
+          <div class="radio-grid" id="planGroup">
+            <label class="radio-card">
+              <input type="radio" name="plan" value="Starter" checked>
+              <div class="radio-card-inner">
+                <div class="rc-icon">🆓</div>
+                <div class="rc-label">Starter</div>
+                <div class="rc-sub">Free forever</div>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="plan" value="Pro">
+              <div class="radio-card-inner">
+                <div class="rc-icon">⚡</div>
+                <div class="rc-label">Pro</div>
+                <div class="rc-sub">$49 / month</div>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="plan" value="Enterprise">
+              <div class="radio-card-inner">
+                <div class="rc-icon">🏢</div>
+                <div class="rc-label">Enterprise</div>
+                <div class="rc-sub">Custom pricing</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div style="margin-bottom:1.25rem;">
+          <label style="font-size:.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:.75rem;">Features You Need</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" value="AI Automation" class="feature-check" checked><span class="checkbox-box"></span><span class="checkbox-text">AI Automation<span>Automate repetitive workflows</span></span></label>
+            <label class="checkbox-item"><input type="checkbox" value="Analytics Dashboard" class="feature-check"><span class="checkbox-box"></span><span class="checkbox-text">Analytics Dashboard<span>Real-time insights and reports</span></span></label>
+            <label class="checkbox-item"><input type="checkbox" value="API Access" class="feature-check"><span class="checkbox-box"></span><span class="checkbox-text">API Access<span>Full REST API with SDKs</span></span></label>
+            <label class="checkbox-item"><input type="checkbox" value="Priority Support" class="feature-check"><span class="checkbox-box"></span><span class="checkbox-text">Priority Support<span>24/7 dedicated team</span></span></label>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Additional Notes</label>
+            <textarea id="notes" placeholder="Tell us anything specific about your use case..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Review →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: REVIEW ── -->
+    <div class="step-panel" id="panel-4">
+      <div class="panel-header">
+        <div class="panel-step-tag">Step 4 of 4</div>
+        <div class="panel-title">Review & Submit</div>
+        <div class="panel-desc">Double-check your information before submitting.</div>
+      </div>
+      <div class="panel-body">
+        <div class="review-sections" id="reviewContent"></div>
+        <div style="margin-top:1.25rem;">
+          <label class="checkbox-item"><input type="checkbox" id="agreeTerms"><span class="checkbox-box"></span><span class="checkbox-text" style="font-size:.83rem;">I agree to the <a href="#" style="color:var(--accent)">Terms of Service</a> and <a href="#" style="color:var(--accent)">Privacy Policy</a></span></label>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+        <button class="btn btn-primary" onclick="submitForm()">🚀 Submit</button>
+      </div>
+    </div>
+
+    <!-- ── SUCCESS ── -->
+    <div class="step-panel" id="panel-success">
+      <div class="success-screen">
+        <div class="success-icon">✓</div>
+        <h2>You're All Set!</h2>
+        <p>Your account has been created successfully. Welcome to Nexe-Agent — let's build something amazing together.</p>
+        <div class="success-details" id="successDetails"></div>
+        <button class="btn btn-primary" onclick="resetForm()">← Start Over</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'nexe_form_progress';
+let current = 1;
+
+// ── LOAD SAVED PROGRESS ──
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const data = JSON.parse(saved);
+    if (data.firstName) document.getElementById('firstName').value = data.firstName;
+    if (data.lastName) document.getElementById('lastName').value = data.lastName;
+    if (data.email) document.getElementById('email').value = data.email;
+    if (data.phone) document.getElementById('phone').value = data.phone;
+    if (data.country) document.getElementById('country').value = data.country;
+    if (data.username) document.getElementById('username').value = data.username;
+    if (data.role) document.getElementById('role').value = data.role;
+    if (data.notes) document.getElementById('notes').value = data.notes;
+    if (data.plan) {
+      document.querySelectorAll('input[name=plan]').forEach(r => r.checked = r.value === data.plan);
+    }
+    if (data.features) {
+      document.querySelectorAll('.feature-check').forEach(c => {
+        c.checked = data.features.includes(c.value);
+      });
+    }
+    if (data.step && data.step > 1) {
+      goToStep(data.step);
+    }
+  }
+});
+
+function saveProgress() {
+  const data = {
+    step: current,
+    firstName: document.getElementById('firstName').value,
+    lastName: document.getElementById('lastName').value,
+    email: document.getElementById('email').value,
+    phone: document.getElementById('phone').value,
+    country: document.getElementById('country').value,
+    username: document.getElementById('username').value,
+    role: document.getElementById('role').value,
+    notes: document.getElementById('notes').value,
+    plan: document.querySelector('input[name=plan]:checked')?.value || 'Starter',
+    features: [...document.querySelectorAll('.feature-check:checked')].map(c => c.value),
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const banner = document.getElementById('savedBanner');
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 2000);
+}
+
+// Auto-save on any input
+document.addEventListener('input', () => saveProgress());
+document.addEventListener('change', () => saveProgress());
+
+// ── VALIDATION ──
+function liveValidate(id, fieldId, msg) {
+  const val = document.getElementById(id).value.trim();
+  const field = document.getElementById(fieldId);
+  if (!val || (id === 'username' && val.length < 3)) {
+    field.classList.add('has-error');
+    document.getElementById(id).classList.add('error');
+  } else {
+    field.classList.remove('has-error');
+    document.getElementById(id).classList.remove('error');
+  }
+}
+
+function liveValidateEmail() {
+  const val = document.getElementById('email').value.trim();
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  const field = document.getElementById('f-email');
+  const inp = document.getElementById('email');
+  if (!val || !valid) { field.classList.add('has-error'); inp.classList.add('error'); }
+  else { field.classList.remove('has-error'); inp.classList.remove('error'); }
+}
+
+function validatePassword() {
+  const val = document.getElementById('password').value;
+  const field = document.getElementById('f-password');
+  const inp = document.getElementById('password');
+  if (val.length < 8) { field.classList.add('has-error'); inp.classList.add('error'); }
+  else { field.classList.remove('has-error'); inp.classList.remove('error'); }
+  // strength
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['','#ef4444','#f59e0b','#6366f1','#10b981'];
+  const labels = ['','Weak','Fair','Good','Strong'];
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('s'+i).style.background = i <= score ? colors[score] : 'var(--border)';
+  }
+  document.getElementById('strengthLabel').textContent = labels[score] || '—';
+  document.getElementById('strengthLabel').style.color = colors[score] || 'var(--muted)';
+}
+
+function validateConfirm() {
+  const p = document.getElementById('password').value;
+  const c = document.getElementById('confirmPassword').value;
+  const field = document.getElementById('f-confirmPassword');
+  const inp = document.getElementById('confirmPassword');
+  if (c !== p) { field.classList.add('has-error'); inp.classList.add('error'); }
+  else { field.classList.remove('has-error'); inp.classList.remove('error'); }
+}
+
+// ── STEP VALIDATION ──
+const stepValidators = {
+  1: () => {
+    let ok = true;
+    const checks = [
+      { id: 'firstName', fieldId: 'f-firstName', fn: v => v.trim().length > 0 },
+      { id: 'lastName', fieldId: 'f-lastName', fn: v => v.trim().length > 0 },
+      { id: 'email', fieldId: 'f-email', fn: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+      { id: 'phone', fieldId: 'f-phone', fn: v => v.trim().length >= 7 },
+    ];
+    checks.forEach(c => {
+      const val = document.getElementById(c.id).value;
+      if (!c.fn(val)) {
+        document.getElementById(c.fieldId).classList.add('has-error');
+        document.getElementById(c.id).classList.add('error');
+        ok = false;
+      }
+    });
+    return ok;
+  },
+  2: () => {
+    let ok = true;
+    const un = document.getElementById('username').value.trim();
+    if (un.length < 3) {
+      document.getElementById('f-username').classList.add('has-error');
+      document.getElementById('username').classList.add('error');
+      ok = false;
+    }
+    const pw = document.getElementById('password').value;
+    if (pw.length < 8) {
+      document.getElementById('f-password').classList.add('has-error');
+      document.getElementById('password').classList.add('error');
+      ok = false;
+    }
+    const cp = document.getElementById('confirmPassword').value;
+    if (cp !== pw) {
+      document.getElementById('f-confirmPassword').classList.add('has-error');
+      document.getElementById('confirmPassword').classList.add('error');
+      ok = false;
+    }
+    return ok;
+  },
+  3: () => true,
+};
+
+// ── NAVIGATION ──
+function nextStep(from) {
+  if (stepValidators[from] && !stepValidators[from]()) return;
+  goToStep(from + 1);
+}
+
+function prevStep(from) { goToStep(from - 1); }
+
+function goToStep(step) {
+  document.getElementById('panel-' + current).classList.remove('active');
+  current = step;
+  if (step === 4) buildReview();
+  const panel = document.getElementById('panel-' + step);
+  panel.classList.add('active');
+  panel.style.animation = 'none';
+  requestAnimationFrame(() => { panel.style.animation = ''; });
+  updateStepper();
+  saveProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepper() {
+  const total = 4;
+  document.querySelectorAll('.step').forEach(s => {
+    const n = parseInt(s.dataset.step);
+    s.classList.remove('active', 'done');
+    if (n === current) s.classList.add('active');
+    else if (n < current) { s.classList.add('done'); s.querySelector('.step-circle').textContent = '✓'; }
+    else s.querySelector('.step-circle').textContent = n;
+  });
+  for (let i = 1; i <= total - 1; i++) {
+    document.getElementById('line-' + i).classList.toggle('done', i < current);
+  }
+  document.getElementById('progressBar').style.width = (current / total * 100) + '%';
+}
+
+// ── REVIEW ──
+function buildReview() {
+  const features = [...document.querySelectorAll('.feature-check:checked')].map(c => c.value).join(', ') || 'None';
+  document.getElementById('reviewContent').innerHTML = `
+    <div class="review-block">
+      <div class="review-block-header">
+        <span class="review-block-title">Personal Info</span>
+        <button class="review-edit" onclick="goToStep(1)">Edit</button>
+      </div>
+      <div class="review-grid">
+        <div class="review-item"><div class="review-key">First Name</div><div class="review-val">${document.getElementById('firstName').value || '—'}</div></div>
+        <div class="review-item"><div class="review-key">Last Name</div><div class="review-val">${document.getElementById('lastName').value || '—'}</div></div>
+        <div class="review-item"><div class="review-key">Email</div><div class="review-val">${document.getElementById('email').value || '—'}</div></div>
+        <div class="review-item"><div class="review-key">Phone</div><div class="review-val">${document.getElementById('phone').value || '—'}</div></div>
+        <div class="review-item"><div class="review-key">Country</div><div class="review-val">${document.getElementById('country').value || '—'}</div></div>
+      </div>
+    </div>
+    <div class="review-block">
+      <div class="review-block-header">
+        <span class="review-block-title">Account Setup</span>
+        <button class="review-edit" onclick="goToStep(2)">Edit</button>
+      </div>
+      <div class="review-grid">
+        <div class="review-item"><div class="review-key">Username</div><div class="review-val">${document.getElementById('username').value || '—'}</div></div>
+        <div class="review-item"><div class="review-key">Role</div><div class="review-val">${document.getElementById('role').value || '—'}</div></div>
+        <div class="review-item"><div class="review-key">Password</div><div class="review-val">••••••••</div></div>
+      </div>
+    </div>
+    <div class="review-block">
+      <div class="review-block-header">
+        <span class="review-block-title">Plan & Features</span>
+        <button class="review-edit" onclick="goToStep(3)">Edit</button>
+      </div>
+      <div class="review-grid">
+        <div class="review-item"><div class="review-key">Plan</div><div class="review-val">${document.querySelector('input[name=plan]:checked')?.value || '—'}</div></div>
+        <div class="review-item" style="grid-column:1/-1"><div class="review-key">Features</div><div class="review-val">${features}</div></div>
+        ${document.getElementById('notes').value ? `<div class="review-item" style="grid-column:1/-1"><div class="review-key">Notes</div><div class="review-val">${document.getElementById('notes').value}</div></div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function submitForm() {
+  if (!document.getElementById('agreeTerms').checked) {
+    alert('Please agree to the Terms of Service to continue.');
+    return;
+  }
+  document.getElementById('panel-4').classList.remove('active');
+  document.getElementById('panel-success').classList.add('active');
+  document.getElementById('successDetails').innerHTML = `
+    <div class="success-detail-row"><span>Name</span><span>${document.getElementById('firstName').value} ${document.getElementById('lastName').value}</span></div>
+    <div class="success-detail-row"><span>Email</span><span>${document.getElementById('email').value}</span></div>
+    <div class="success-detail-row"><span>Username</span><span>@${document.getElementById('username').value}</span></div>
+    <div class="success-detail-row"><span>Plan</span><span>${document.querySelector('input[name=plan]:checked')?.value}</span></div>
+  `;
+  document.getElementById('progressBar').style.width = '100%';
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+function resetForm() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+</script>
+</body>
+</html>
